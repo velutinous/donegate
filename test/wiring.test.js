@@ -27,7 +27,12 @@ function parse(file) {
   assert.ok(match, `${file} has no frontmatter`);
   const [, front, body] = match;
   const rules = [...front.matchAll(/Bash\(([^)]*)\)/g)].map((m) => m[1]);
-  const injected = [...body.matchAll(/!`([^`]+)`/g)].map((m) => m[1]);
+  // Claude Code only treats !`cmd` as an embedded command when the "!" starts
+  // a line or follows whitespace, so prose such as "add `!` before the colon"
+  // is not one. A fenced block opened with ```! holds one command per line.
+  const inline = [...body.matchAll(/(?:^|\s)!`([^`]+)`/gm)].map((m) => m[1]);
+  const fenced = [...body.matchAll(/^```!\n([\s\S]*?)\n```/gm)].flatMap((m) => m[1].split("\n").filter((line) => line.trim()));
+  const injected = [...inline, ...fenced];
   return { front, body, rules, injected };
 }
 
