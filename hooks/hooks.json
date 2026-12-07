@@ -1,0 +1,30 @@
+{
+  "description": "donegate: Claude can't call a task done until your checks pass",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/run.mjs"],
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/run.mjs"],
+            "timeout": 3600,
+            "statusMessage": "donegate: running your checks"
+          }
+        ]
+      }
+    ]
+  }
+}

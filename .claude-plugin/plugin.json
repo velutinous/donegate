@@ -1,0 +1,23 @@
+{
+  "name": "donegate",
+  "description": "Claude can't call a task done until your checks pass. A Stop hook runs your tests, lint and typecheck when Claude finishes a change, sends failures straight back, and catches skipped or deleted tests.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Luca",
+    "url": "https://github.com/velutinous"
+  },
+  "homepage": "https://github.com/velutinous/donegate",
+  "repository": "https://github.com/velutinous/donegate",
+  "license": "MIT",
+  "keywords": [
+    "hooks",
+    "stop-hook",
+    "testing",
+    "quality-gate",
+    "definition-of-done",
+    "developer-tools"
+  ],
+  "network": {
+    "hosts": []
+  }
+}
