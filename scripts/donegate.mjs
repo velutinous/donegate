@@ -22,7 +22,13 @@ Options:
   --cwd <dir>    the project to act on (default: the current folder)
   --data <dir>   where donegate keeps its state (default: the plugin's data folder)
   --json         machine-readable output (status and check)
+  --exit-zero    print the same report but always exit 0
 `;
+
+// The slash command passes --exit-zero: Claude Code throws away the output of
+// an embedded command that exits non-zero, and "a check failed" is exactly the
+// report Claude should see.
+const EXIT_ZERO = process.argv.includes("--exit-zero");
 
 function parseArgs(argv) {
   const args = { command: "status", json: false, cwd: process.cwd(), data: undefined };
@@ -30,6 +36,7 @@ function parseArgs(argv) {
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === "--json") args.json = true;
+    else if (a === "--exit-zero") continue;
     else if (a === "--cwd") args.cwd = argv[++i];
     else if (a === "--data") args.data = argv[++i];
     else if (a === "-h" || a === "--help") args.command = "help";
@@ -146,7 +153,11 @@ async function main() {
   }
 }
 
-main().catch((error) => {
-  process.stderr.write(`donegate: ${error?.message || error}\n`);
-  process.exitCode = 2;
-});
+main()
+  .catch((error) => {
+    (EXIT_ZERO ? process.stdout : process.stderr).write(`donegate: ${error?.message || error}\n`);
+    process.exitCode = 2;
+  })
+  .finally(() => {
+    if (EXIT_ZERO) process.exitCode = 0;
+  });

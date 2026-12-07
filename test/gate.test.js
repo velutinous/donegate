@@ -336,3 +336,37 @@ test("in a monorepo the nearest .donegate.json wins", () => {
   const top = JSON.parse(p.cli("status", "--json", "--cwd", path.join(p.dir, "src")).stdout);
   assert.deepEqual(top.checks.map((c) => c.name), ["root"]);
 });
+
+test("check exits 1 when a check fails, which is what a script or CI wants", () => {
+  const p = setup();
+  p.write("src/value.txt", "bad\n");
+  const r = p.cli("check");
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /value is bad/);
+  assert.match(r.stdout, /donegate: not done\./);
+});
+
+test("--exit-zero prints the same report and exits 0, which is what the slash command needs", () => {
+  const p = setup();
+  p.write("src/value.txt", "bad\n");
+  const r = p.cli("--exit-zero", "check");
+  assert.equal(r.status, 0);
+  assert.match(r.stdout, /value is bad/);
+  assert.match(r.stdout, /donegate: not done\./);
+});
+
+test("--exit-zero covers every other non-zero ending too, and is never read as the command", () => {
+  const p = setup();
+  const unknown = p.cli("bogus", "--exit-zero");
+  assert.equal(unknown.status, 0);
+  assert.match(unknown.stdout, /Unknown command "bogus"/);
+  assert.equal(p.cli("bogus").status, 2);
+
+  const status = p.cli("--exit-zero");
+  assert.equal(status.status, 0);
+  assert.match(status.stdout, /donegate: not switched on yet/);
+
+  const again = p.cli("init", "--exit-zero");
+  assert.equal(again.status, 0);
+  assert.match(again.stdout, /already exists/);
+});

@@ -1,10 +1,12 @@
 ---
+name: donegate
 description: Switch donegate on or off for this project, see its checks, or run them now
 argument-hint: "[status|on|off|init|check]"
-allowed-tools: Bash(node *)
+disable-model-invocation: true
+allowed-tools: Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/donegate.mjs" *)
 ---
 
-!`node "${CLAUDE_PLUGIN_ROOT}/scripts/donegate.mjs" --data "${CLAUDE_PLUGIN_DATA}" $ARGUMENTS`
+!`node "${CLAUDE_PLUGIN_ROOT}/scripts/donegate.mjs" --exit-zero --data "${CLAUDE_PLUGIN_DATA}" $ARGUMENTS`
 
 The output above is donegate's answer for this project. Tell the user what it
 says in a sentence or two, quoting the check commands exactly. Do not run the

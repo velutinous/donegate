@@ -2,7 +2,7 @@
 
 ## Current objective
 
-Ship donegate 0.1.0: a Claude Code plugin whose Stop hook keeps Claude working until the project's own checks pass.
+Keep donegate, a Claude Code plugin whose Stop hook keeps Claude working until the project's own checks pass, correct and easy to install. 0.1.0 and 0.1.1 are published; the next step is the first live-session check.
 
 ## Completed
 
@@ -14,6 +14,7 @@ Ship donegate 0.1.0: a Claude Code plugin whose Stop hook keeps Claude working u
 - Per-project approval of the exact commands, stored outside the project (`lib/state.js`).
 - Failure trimming to fit a hook message (`lib/summarize.js`), messages (`lib/report.js`).
 - `/donegate` command and CLI: `status`, `on`, `off`, `init`, `check`.
+- 0.1.1: the command is a user-only skill with a narrow pre-approval, and the CLI has `--exit-zero` (see the last three decisions).
 
 ## Decisions
 
@@ -31,16 +32,21 @@ Ship donegate 0.1.0: a Claude Code plugin whose Stop hook keeps Claude working u
 | One approval per repository, shared by its worktrees | Worktree sessions get a new folder every time; asking for approval in each would train people to approve without reading. |
 | Stop only in 0.1.0 | `SubagentStop` and `TaskCompleted` fire far more often and need their own tuning; kept out until the core has had real use. |
 | Installed through the shared `velutinous/claude-plugins` marketplace | Claude Code allows one marketplace per name, so a marketplace file in every plugin repository made the second plugin replace the first. |
+| The command pre-approves one script, `node "${CLAUDE_PLUGIN_ROOT}/scripts/donegate.mjs" *`, not `node *` (0.1.1) | Claude Code will not run a command embedded in a slash command unless a rule allows it, and that rule also lets Claude run matching commands for the rest of the turn. 0.1.0 allowed any `node` command, which is far more than the command needs. |
+| The slash command passes `--exit-zero` (0.1.1) | Claude Code discards the output of an embedded command that exits non-zero. `check` exits 1 when a check fails, so in 0.1.0 `/donegate check` would have lost its report in exactly the case that matters. The CLI's exit codes are unchanged for CI. |
+| The command is a skill with `disable-model-invocation: true` (0.1.1) | Switching the gate on approves commands to run, which has to stay a person's decision. As a skill it also keeps the short `/donegate` name that the documentation gives to plugin skills. |
 
 ## Test results
 
-- `node --test`: 65 tests, 65 pass (Node 22.23.5, Linux). The hook and CLI are driven end to end against real git repositories.
+2026-12-07, version 0.1.1:
+
+- `node --test`: 73 tests, 73 pass (Node 22, Linux). The hook and CLI are driven end to end against real git repositories. `test/wiring.test.js` fails on the 0.1.0 wiring, as it should.
 - `claude plugin validate .`: passes on Claude Code 2.1.337.
-- `claude plugin install donegate@velutinous` from a local marketplace: installs.
+- `claude plugin install donegate@velutinous` through `velutinous/claude-plugins`: installs and loads. The marketplace's CI repeats this on every push.
 
 ## Not verified
 
-- A live interactive Claude Code session (the build environment has no signed-in session). First real use should confirm the block message renders and Claude continues.
+- A live interactive Claude Code session (the build environment has no signed-in session). First real use should confirm the block message renders and Claude continues, and that `/donegate on` runs without a permission prompt.
 - Windows.
 
 ## Backlog (bounded)
@@ -51,4 +57,4 @@ Ship donegate 0.1.0: a Claude Code plugin whose Stop hook keeps Claude working u
 
 ## Next action
 
-Publish 0.1.0, confirm CI on GitHub, then item 1 of the backlog.
+Item 1 of the backlog: install it in a real project, run `/donegate on`, let Claude finish a change with a failing test, and record what happened here.

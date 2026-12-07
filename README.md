@@ -116,7 +116,9 @@ Only what the session itself added counts: a `.skip` that was already in the rep
 /donegate check      run the checks and guards right now
 ```
 
-The same commands work from a shell, which is handy in CI: `node scripts/donegate.mjs check` exits 1 when anything fails.
+The command's full name is `/donegate:donegate`; the short `/donegate` works unless something else already uses that name. Only you can run it. Claude cannot invoke it, so approving what runs in a project stays your decision.
+
+The same commands work from a shell, which is handy in CI: `npx -y github:velutinous/donegate check` exits 1 when anything fails.
 
 Set `DONEGATE=off` in the environment to skip the gate for one session.
 
@@ -149,13 +151,13 @@ The failing output Claude receives is trimmed to the lines that matter (failures
 
 ## Status
 
-Version 0.1.0.
+Version 0.1.1. See [CHANGELOG.md](CHANGELOG.md).
 
 | | |
 | --- | --- |
-| Tested | 65 automated tests: the hook and CLI run end to end against real git repositories (block, recover, give up, guards, approval, worktrees, timeouts), plus unit tests for change detection, check detection, output trimming and the runner. CI runs them on Node 20 and 22. |
-| Verified | `claude plugin validate` passes and `claude plugin install` installs it, on Claude Code 2.1.337. |
-| Not yet verified | A full interactive session. The hook follows the documented Stop and SessionStart contract and the tests drive it with that exact input, but it has not yet been watched holding a live Claude Code session. Windows is untested. |
+| Tested | 73 automated tests: the hook and CLI run end to end against real git repositories (block, recover, give up, guards, approval, worktrees, timeouts), plus unit tests for change detection, check detection, output trimming and the runner, and a check that the `/donegate` command is wired to its script the way Claude Code requires. CI runs them on Node 20 and 22. |
+| Verified | `claude plugin validate` passes, and `claude plugin install donegate@velutinous` installs and loads it from the [shared marketplace](https://github.com/velutinous/claude-plugins), on Claude Code 2.1.337. That marketplace's CI repeats the install on every push. |
+| Not yet verified | A full interactive session. The hook follows the documented Stop and SessionStart contract and the tests drive it with that exact input, but it has not yet been watched holding a live Claude Code session. The same goes for the `/donegate` command. Windows is untested. |
 | Planned | The same gate on `SubagentStop` and `TaskCompleted`. |
 
 Requirements: Node 20+, Claude Code with plugin support. `git` is needed for exact change detection.

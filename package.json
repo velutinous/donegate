@@ -1,6 +1,6 @@
 {
   "name": "@velutinous/donegate",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Claude can't call a task done until your checks pass: a Claude Code Stop hook and CLI.",
   "type": "module",
   "license": "MIT",
@@ -11,5 +11,5 @@
   "engines": { "node": ">=20" },
   "scripts": { "test": "node --test" },
   "keywords": ["claude-code", "plugin", "hook", "stop-hook", "testing", "quality-gate"],
-  "files": ["lib", "scripts", "hooks", "commands", ".claude-plugin"]
+  "files": ["lib", "scripts", "hooks", "skills", ".claude-plugin"]
 }
